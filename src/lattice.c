@@ -61,23 +61,10 @@ Lattice *lattice_initialize(int width,
         for (int x = 0; x < width; x++)
         {
             int position[D2Q9_DIM] = {x, y};
-            int boundary[D2Q9_DIM] = {0, 0};
-
-            // Identify horizontal boundaries.
-            if (x == 0)
-                boundary[0] = -1;
-            else if (x == width - 1)
-                boundary[0] = 1;
-
-            // Identify vertical boundaries.
-            if (y == 0)
-                boundary[1] = -1;
-            else if (y == height - 1)
-                boundary[1] = 1;
 
             Node *node = &lattice->grid[IDX(x, y, width)];
 
-            node_initialize(node, position, boundary, false);
+            node_initialize(node, position, false);
 
             // Initialize distributions at equilibrium.
             node_compute_equilibrium(node, structure);
@@ -360,8 +347,7 @@ void lattice_apply_boundary_conditions(Lattice *lattice,
 
         const float velocity[D2Q9_DIM] = {
             ux_previous,
-            uy_previous
-        };
+            uy_previous};
 
         // Reconstruct the outlet distributions:
         // f_out = feq(rho_out, u) + f_neq(previous).
@@ -381,9 +367,7 @@ void lattice_apply_boundary_conditions(Lattice *lattice,
 
                 const float f_eq_previous =
                     structure->weights[i] * rho_previous *
-                    (1.0f + 3.0f * cu_previous
-                     + 4.5f * cu_previous * cu_previous
-                     - 1.5f * u2_previous);
+                    (1.0f + 3.0f * cu_previous + 4.5f * cu_previous * cu_previous - 1.5f * u2_previous);
 
                 f_neq = previous->distribution[i] - f_eq_previous;
             }
@@ -398,9 +382,7 @@ void lattice_apply_boundary_conditions(Lattice *lattice,
 
             const float f_eq_outlet =
                 structure->weights[i] * outlet_density *
-                (1.0f + 3.0f * cu
-                 + 4.5f * cu * cu
-                 - 1.5f * u2);
+                (1.0f + 3.0f * cu + 4.5f * cu * cu - 1.5f * u2);
 
             outlet->distribution[i] = f_eq_outlet + f_neq;
             outlet->new_distribution[i] = outlet->distribution[i];

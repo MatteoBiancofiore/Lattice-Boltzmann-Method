@@ -6,7 +6,7 @@ float vector_dot_product(const float a[D2Q9_DIM],
 {
     float result = 0.0f;
 
-  for (int d = 0; d < D2Q9_DIM; d++)
+    for (int d = 0; d < D2Q9_DIM; d++)
     {
         result += a[d] * b[d];
     }
@@ -30,23 +30,17 @@ static float equilibrium_distribution(const Structure *structure,
         structure->velocities[i][1] * velocity[1];
 
     return structure->weights[i] * rho *
-           (1.0f
-            + velocity_dot_direction / cs2
-            + (velocity_dot_direction * velocity_dot_direction) /
-                  (2.0f * cs4)
-            - velocity_squared / (2.0f * cs2));
+           (1.0f + velocity_dot_direction / cs2 + (velocity_dot_direction * velocity_dot_direction) / (2.0f * cs4) - velocity_squared / (2.0f * cs2));
 }
 
 // Initialize a node.
 void node_initialize(Node *node,
                      const int position[D2Q9_DIM],
-                     const int boundary[D2Q9_DIM],
                      bool is_obstacle)
 {
     for (int d = 0; d < D2Q9_DIM; d++)
     {
         node->position[d] = position[d];
-        node->boundary[d] = boundary[d];
         node->macroscopic_velocity[d] = 0.0f;
     }
 

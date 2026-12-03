@@ -7,7 +7,7 @@
 typedef struct
 {
   // Node position.
-  int position[D2Q9_DIM]; 
+  int position[D2Q9_DIM];
 
   // Macroscopic density.
   float rho;
@@ -19,15 +19,12 @@ typedef struct
   // Macroscopic velocity of the cell.
   float macroscopic_velocity[D2Q9_DIM];
 
-  // Boundary information.
-  int boundary[D2Q9_DIM];
-  
   // Obstacle identification.
   bool is_obstacle;
 } Node;
 
 // Initialize a node.
-void node_initialize(Node *node, const int position[D2Q9_DIM], const int boundary[D2Q9_DIM], bool is_obstacle);
+void node_initialize(Node *node, const int position[D2Q9_DIM], bool is_obstacle);
 
 // Compute macroscopic density and velocity.
 void node_compute_macroscopic(Node *node, const Structure *structure);
