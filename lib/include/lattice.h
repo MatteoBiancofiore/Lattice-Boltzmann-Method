@@ -8,22 +8,44 @@
 
 typedef struct Lattice
 {
-    int width;                  /* Dimensione orizzontale della griglia (Nx) */
-    int height;                 /* Dimensione verticale della griglia (Ny) */
-    Node *grid;                 /* Array contiguo di Node* [height x width] */
-    const Structure *structure; /* Puntatore alla struttura (es. &D2Q9) */
+    // Grid dimensions.
+    int width, height;    
 
-    /* Parametri fisici*/
-    float tau;        /* Tempo di rilassamento collisionale */
-    float omega;      /* Frequenza di rilassamento: 1.0f / tau */
-    int current_step; /* Iterazione temporale corrente */
+    // 1D grid of nodes [height][width].
+    Node *grid;
+
+    // D2Q9 lattice structure.
+    const Structure *structure;
+
+    // Physical and numerical parameters.
+    float tau, omega;
+
+    // Current simulation timestep.
+    int current_step;
 } Lattice;
 
-Lattice *lattice_init(int width, int height, const Structure *structure, float tau);
+// Initialize and allocate the lattice.
+Lattice *lattice_initialize(int width, int height, const Structure *structure, float tau);
+
+// Initialize the channel flow with a parabolic velocity profile.
+void lattice_initialize_channel_flow(Lattice *lattice, float u_max);
+
+// Free the lattice memory.
 void lattice_destroy(Lattice *lattice);
-void lattice_collide(Lattice *lattice); // wrapper per equilibrium_collision
-void lattice_stream(Lattice *lattice);  // wrapper per streaming
-void lattice_save_csv(const Lattice *lattice, const char *filename);
-void lattice_step(Lattice *lattice, float u_ref, ProblemType problem_type);
+
+// Perform the collision step on all fluid nodes.
+void lattice_collide(Lattice *lattice);
+
+// Stream particle distribution functions across the lattice.
+void lattice_stream(Lattice *lattice);
+
+// Apply boundary conditions:
+// - Zou-He velocity boundary at the inlet.
+// - Zou-He constant-density boundary at the outlet.
+// - Halfway bounce-back at walls and obstacle.
+void lattice_apply_boundary_conditions(Lattice *lattice, const float inlet_velocity_profile[], float outlet_density);
+
+// Save parameters on CSV file.
+int lattice_save_csv(const Lattice *lattice, const char *filename);
 
 #endif
