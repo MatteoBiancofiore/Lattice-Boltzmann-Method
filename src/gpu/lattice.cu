@@ -1,6 +1,7 @@
 #include "cuda_utils.cuh"
 #include "lattice.cuh"
 
+
 void *lattice_init(Lattice *lattice, int width, int height, float tau) {
     
     lattice = (Lattice*)malloc(sizeof(Lattice));
@@ -21,36 +22,6 @@ void *lattice_init(Lattice *lattice, int width, int height, float tau) {
         fprintf(stderr, "Error: tau must be > 0.5 (received: %f)\n", tau);
         exit(EXIT_FAILURE);
     }
-
-    /////// DA CHIEDERE A RORO: ///////4
-    /*
-    
-    1) La via "giusta" sarebbe fare SoA(Structure of Array) ovvero eliminare la struct (Node) e allocare 
-       nella VRAM solo i campi di Node (in questo caso la struct Node può essere eliminata).
-
-    2) La via naive è AoS(Array of Structure), allocare in VRAM ogni nodo della grid.
-       Ogni nodo occupa N byte e l'accesso a campi di nodi diversi comporta letture non coalescenti. 
-    
-    Perchè? -dirai tu- (no shit sherlock)
-    Ottima domanda! 
-
-    Esempio: 
-    se leggiamo grid[idx].distribution[0] e subito dopo grid[idx].distribution[1] si salta di size(Node) perchè bisogna andare a prendere il campo distribution del nodo successivo allocato in memoria, sprecando banda e sporcando la cache.
-
-    Con l'approccio SoA questo non succede poichè grid[idx].distribution[0] e grid[idx].distribution[1] 
-    sono adiacenti in memoria (celle contigue), ovviamente vale solo se i "nodi" sono adiacenti (node0 .. node1)
-
-    ora, QUALE IMPLEMENTIAMO PER PRIMA?
-
-    Facciamo gli gnorri e implementiamo la soluzione naive rischiando di beccarci una strigliata (dato che forse 
-    potevamo arrivarci al fatto che non sarebbe stata efficiente in termini di accesso in memoria) oppure diciamo
-    che ci avevamo già pensato (lungi da noi), millantando grande lungimiranza?
-    
-    Io sono per la soluzione naive ma si accettano pareri.
-    
-    millantare
-
-    */
 
 
     lat->grid = (Node *)calloc((size_t)width * height, sizeof(Node));

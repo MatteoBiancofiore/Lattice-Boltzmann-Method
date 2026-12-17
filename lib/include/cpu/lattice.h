@@ -9,13 +9,10 @@
 typedef struct Lattice
 {
     // Grid dimensions.
-    int width, height;    
+    int width, height;
 
     // 1D grid of nodes [height][width].
     Node *grid;
-
-    // D2Q9 lattice structure.
-    const Structure *structure;
 
     // Physical and numerical parameters.
     float tau, omega;

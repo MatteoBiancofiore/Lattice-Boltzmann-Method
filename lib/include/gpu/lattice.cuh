@@ -11,17 +11,10 @@
 typedef struct Lattice
 {
     // Grid dimensions.
-    int width, height;    
-
-    // 1D grid of nodes [height][width], HOST copy (used for init and CSV output).
-    Node *grid;
+    int width, height;
 
     // 1D grid of nodes [height][width], DEVICE copy (used by all kernels).
     Node *d_grid;
-
-    // D2Q9 lattice structure (host and device copies).
-    const Structure *structure;
-    Structure *d_structure;
 
     // Device buffer holding the inlet velocity profile [height].
     float *d_inlet_velocity_profile;
@@ -38,38 +31,23 @@ typedef struct Lattice
 /* ------------------------------------------------------------------ */
 
 // Initialize and allocate the lattice (host + device memory).
-Lattice *lattice_initialize(int width, int height, const Structure *structure, float tau);
+__host__ Lattice *lattice_initialize(int width, int height, float tau);
 
 // Initialize the channel flow with a parabolic velocity profile.
-// Initializes on the host, then copies the grid to the device.
-void lattice_initialize_channel_flow(Lattice *lattice, float u_max);
-
-// Free host and device memory.
-void lattice_destroy(Lattice *lattice);
-
-// Perform the collision step on all fluid nodes (launches lattice_collide_kernel).
-void lattice_collide(Lattice *lattice);
-
-// Stream particle distribution functions across the lattice
-// (launches lattice_stream_kernel, then lattice_swap_kernel).
-void lattice_stream(Lattice *lattice);
-
-// Apply boundary conditions:
-// - Zou-He velocity boundary at the inlet.
-// - Zou-He constant-density boundary at the outlet.
-// - Halfway bounce-back at walls and obstacle.
-// NAIVE: inlet_velocity_profile is a HOST array and is copied to the device
-// at every call (visible as a cudaMemcpy HtoD in nsys).
-void lattice_apply_boundary_conditions(Lattice *lattice, const float inlet_velocity_profile[], float outlet_density);
-
-// Copy the grid from device to host (cudaMemcpy of the whole Node array).
-void lattice_copy_to_host(Lattice *lattice);
+// Initializes on the host, then copies the lattice to the device.
+__host__ void lattice_initialize_channel_flow(Lattice *lattice, float u_max);
 
 // Copy the grid from host to device.
-void lattice_copy_to_device(Lattice *lattice);
+__host__ void lattice_copy_to_device(Lattice *lattice);
+
+// Copy the grid from device to host (cudaMemcpy of the whole Node array).
+__host__ void lattice_copy_to_host(Lattice *lattice);
 
 // Save parameters on CSV file (calls lattice_copy_to_host first).
-int lattice_save_csv(Lattice *lattice, const char *filename);
+__host__ int lattice_save_csv(Lattice *lattice, const char *filename);
+
+// Free host and device memory.
+__host__ void lattice_destroy(Lattice *lattice);
 
 /* ------------------------------------------------------------------ */
 /* Kernels                                                             */
@@ -77,30 +55,25 @@ int lattice_save_csv(Lattice *lattice, const char *filename);
 
 // One thread per node, 2D launch. Skips obstacle nodes.
 // Computes macroscopic quantities, then BGK collision.
-__global__ void lattice_collide_kernel(Node *grid, const Structure *structure,
-                                       int width, int height, float omega);
+__global__ void lattice_collide_kernel(Lattice *d_lattice);
 
 // One thread per node, 2D launch. Pull-scheme streaming: each node reads the
 // post-collision distribution of its neighbors and writes new_distribution.
 // Nodes whose upstream neighbor is outside the domain or an obstacle are left
 // to the boundary kernels.
-__global__ void lattice_stream_kernel(Node *grid, const Structure *structure,
-                                      int width, int height);
+__global__ void lattice_stream_kernel(Lattice *d_lattice);
 
 // One thread per node, 2D launch. Copies new_distribution -> distribution.
-__global__ void lattice_swap_kernel(Node *grid, int width, int height);
+__global__ void lattice_swap_kernel(Lattice *d_lattice);
 
 // One thread per row (height threads). Zou-He velocity inlet at x = 0.
-__global__ void lattice_inlet_kernel(Node *grid, const float *inlet_velocity_profile,
-                                     int width, int height);
+__global__ void lattice_inlet_kernel(Lattice *d_lattice);
 
 // One thread per row (height threads). Zou-He constant-density outlet at x = width-1.
-__global__ void lattice_outlet_kernel(Node *grid, float outlet_density,
-                                      int width, int height);
+__global__ void lattice_outlet_kernel(Lattice *d_lattice);
 
 // One thread per node, 2D launch. Halfway bounce-back at top/bottom walls and
 // at obstacle neighbors.
-__global__ void lattice_bounce_back_kernel(Node *grid, const Structure *structure,
-                                           int width, int height);
+__global__ void lattice_bounce_back_kernel(Lattice *d_lattice);
 
 #endif

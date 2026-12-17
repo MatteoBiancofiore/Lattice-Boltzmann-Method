@@ -45,34 +45,10 @@ const Structure h_D2Q9 = {
     }
 };
 
-// Naive allocation on device ram
-Structure *structure_to_device(void){
-
-    Structure *device_structure;
-
-    CHECK(cudaMalloc(&device_structure, sizeof(Structure)));
-
-    // CHECK(cudaMemset(device_structure, sizeof(Structure), 0));
-
-    CHECK(cudaMemcpy(device_structure, &h_D2Q9, sizeof(Structure), cudaMemcpyHostToDevice));
-
-    return device_structure;
-
-}
-
-void structure_free_device(Structure *device_structure){
-    CHECK(cudaFree(device_structure));
-    return;
-}
-
-
-/**
-
 // For a more efficient solution, use constant memory (allocation with cudaMemcpyToSymbol)
 
 // Init on __constant__ memory, read-only and visible from all __device__ and __global__ kernels
 void init_structure(void){
-    cudaMemcpyToSymbol(D2Q9, &h_D2Q9, sizeof(Structure));
+    cudaMemcpyToSymbol(d_D2Q9, &h_D2Q9, sizeof(Structure));
 }
 
-*/

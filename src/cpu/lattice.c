@@ -6,7 +6,6 @@
 // Initialize and allocate the lattice.
 Lattice *lattice_initialize(int width,
                             int height,
-                            const Structure *structure,
                             float tau)
 {
     // Validate input parameters.
@@ -277,6 +276,7 @@ void lattice_apply_boundary_conditions(Lattice *lattice,
             // Reconstruct density from the known populations.
             const float denominator = 1.0f - ux;
 
+            // !!!!!!!!!!!!!!!!!!!!!!!!!!!! Spiegare perchè 1e-6
             if (denominator > 1.0e-6f)
             {
                 const float rho =

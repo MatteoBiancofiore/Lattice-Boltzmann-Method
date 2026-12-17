@@ -28,24 +28,13 @@ typedef struct
 // Host-side definition (init in CPU), useful for saving results
 extern const Structure h_D2Q9;
 
-// Copy a Structure to device global memory. Returns the device pointer.
-// NAIVE: the structure lives in global memory and is passed to kernels as a pointer. 
-Structure *structure_to_device(void);
+// Move the Structure to __constant__ memory. Visible to all .cu which includes structure.cuh
+extern __constant__ Structure d_D2Q9;
 
-// Free a Structure previously allocated with structure_to_device.
-void structure_free_device(Structure *device_structure);
+void init_structure(void);
 
 #endif
 
 
 
 
-/**
-A later optimization is to move the Structure to __constant__ memory.
-
-// Visible to all .cu which includes structure.cuh
-extern __constant__ Structure D2Q9;
-
-void init_structure(void);
-
-*/
