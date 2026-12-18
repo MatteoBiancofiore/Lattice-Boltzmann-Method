@@ -2,7 +2,6 @@
 #define LATTICE_H
 
 #include "node.h"
-#include "structure.h"
 
 #define IDX(x, y, width) ((y) * (width) + (x))
 
@@ -22,7 +21,7 @@ typedef struct Lattice
 } Lattice;
 
 // Initialize and allocate the lattice.
-Lattice *lattice_initialize(int width, int height, const Structure *structure, float tau);
+Lattice *lattice_initialize(int width, int height, float tau);
 
 // Initialize the channel flow with a parabolic velocity profile.
 void lattice_initialize_channel_flow(Lattice *lattice, float u_max);

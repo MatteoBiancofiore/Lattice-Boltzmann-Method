@@ -10,7 +10,7 @@
 #define RADIUS      8
 #define U_MAX       0.05f
 #define RE          20.0f
-#define MAX_STEPS   100000
+#define MAX_STEPS   5000
 #define SAVE_EVERY  100
 
 // Add a circular obstacle to the lattice.
@@ -58,7 +58,7 @@ int main(void)
            RE, nu, tau);
 
     // Initialize lattice.
-    Lattice *lattice = lattice_initialize(WIDTH, HEIGHT, &D2Q9, tau);
+    Lattice *lattice = lattice_initialize(WIDTH, HEIGHT, tau);
 
     if (lattice == NULL)
     {

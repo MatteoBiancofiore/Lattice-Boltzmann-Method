@@ -1,4 +1,5 @@
 #include "lattice.h"
+#include "structure.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,12 +13,6 @@ Lattice *lattice_initialize(int width,
     if (width <= 0 || height <= 0)
     {
         fprintf(stderr, "Error: lattice dimensions must be positive.\n");
-        return NULL;
-    }
-
-    if (structure == NULL)
-    {
-        fprintf(stderr, "Error: structure cannot be NULL.\n");
         return NULL;
     }
 
@@ -38,7 +33,6 @@ Lattice *lattice_initialize(int width,
 
     lattice->width = width;
     lattice->height = height;
-    lattice->structure = structure;
     lattice->tau = tau;
     lattice->omega = 1.0f / tau;
     lattice->current_step = 0;
@@ -66,7 +60,7 @@ Lattice *lattice_initialize(int width,
             node_initialize(node, position, false);
 
             // Initialize distributions at equilibrium.
-            node_compute_equilibrium(node, structure);
+            node_compute_equilibrium(node);
 
             for (int i = 0; i < D2Q9_Q; i++)
             {
@@ -120,7 +114,7 @@ void lattice_initialize_channel_flow(Lattice *lattice, float u_max)
             node->macroscopic_velocity[1] = 0.0f;
 
             // Initialize equilibrium distributions.
-            node_compute_equilibrium(node, lattice->structure);
+            node_compute_equilibrium(node);
 
             for (int i = 0; i < D2Q9_Q; i++)
             {
@@ -154,8 +148,8 @@ void lattice_collide(Lattice *lattice)
 
             if (!node->is_obstacle)
             {
-                node_compute_macroscopic(node, lattice->structure);
-                node_collide(node, lattice->structure, lattice->omega);
+                node_compute_macroscopic(node);
+                node_collide(node, lattice->omega);
             }
         }
     }
@@ -169,7 +163,6 @@ void lattice_stream(Lattice *lattice)
 
     const int width = lattice->width;
     const int height = lattice->height;
-    const Structure *structure = lattice->structure;
 
     // Clear the destination distributions of fluid nodes.
     for (int y = 0; y < height; y++)
@@ -204,13 +197,13 @@ void lattice_stream(Lattice *lattice)
             // Stream the moving particle distributions.
             for (int i = 1; i < D2Q9_Q; i++)
             {
-                const int new_x = x + structure->velocities[i][0];
-                const int new_y = y + structure->velocities[i][1];
+                const int new_x = x + D2Q9.velocities[i][0];
+                const int new_y = y + D2Q9.velocities[i][1];
 
                 // Bounce-back at the upper and lower walls.
                 if (new_y < 0 || new_y >= height)
                 {
-                    const int opposite = structure->opposite[i];
+                    const int opposite = D2Q9.opposite[i];
 
                     node->distribution[opposite] =
                         node->new_distribution[i];
@@ -229,7 +222,7 @@ void lattice_stream(Lattice *lattice)
                     else
                     {
                         // Bounce-back at the obstacle.
-                        const int opposite = structure->opposite[i];
+                        const int opposite = D2Q9.opposite[i];
 
                         node->distribution[opposite] =
                             node->new_distribution[i];
@@ -252,7 +245,6 @@ void lattice_apply_boundary_conditions(Lattice *lattice,
 
     const int width = lattice->width;
     const int height = lattice->height;
-    const Structure *structure = lattice->structure;
 
     // The outlet requires an adjacent interior node.
     if (width < 3 || outlet_density <= 0.0f)
@@ -326,10 +318,10 @@ void lattice_apply_boundary_conditions(Lattice *lattice,
                 rho_previous += f;
 
                 ux_previous +=
-                    f * structure->velocities[i][0];
+                    f * D2Q9.velocities[i][0];
 
                 uy_previous +=
-                    f * structure->velocities[i][1];
+                    f * D2Q9.velocities[i][1];
             }
 
             if (rho_previous > 0.0f)
@@ -358,30 +350,30 @@ void lattice_apply_boundary_conditions(Lattice *lattice,
             if (use_nonequilibrium)
             {
                 const float cu_previous =
-                    structure->velocities[i][0] * ux_previous +
-                    structure->velocities[i][1] * uy_previous;
+                    D2Q9.velocities[i][0] * ux_previous +
+                    D2Q9.velocities[i][1] * uy_previous;
 
                 const float u2_previous =
                     ux_previous * ux_previous +
                     uy_previous * uy_previous;
 
                 const float f_eq_previous =
-                    structure->weights[i] * rho_previous *
+                    D2Q9.weights[i] * rho_previous *
                     (1.0f + 3.0f * cu_previous + 4.5f * cu_previous * cu_previous - 1.5f * u2_previous);
 
                 f_neq = previous->distribution[i] - f_eq_previous;
             }
 
             const float cu =
-                structure->velocities[i][0] * velocity[0] +
-                structure->velocities[i][1] * velocity[1];
+                D2Q9.velocities[i][0] * velocity[0] +
+                D2Q9.velocities[i][1] * velocity[1];
 
             const float u2 =
                 velocity[0] * velocity[0] +
                 velocity[1] * velocity[1];
 
             const float f_eq_outlet =
-                structure->weights[i] * outlet_density *
+                D2Q9.weights[i] * outlet_density *
                 (1.0f + 3.0f * cu + 4.5f * cu * cu - 1.5f * u2);
 
             outlet->distribution[i] = f_eq_outlet + f_neq;

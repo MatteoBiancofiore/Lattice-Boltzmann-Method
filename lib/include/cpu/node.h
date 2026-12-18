@@ -27,13 +27,13 @@ typedef struct
 void node_initialize(Node *node, const int position[D2Q9_DIM], bool is_obstacle);
 
 // Compute macroscopic density and velocity.
-void node_compute_macroscopic(Node *node, const Structure *structure);
+void node_compute_macroscopic(Node *node);
 
 // Compute equilibrium distribution functions.
-void node_compute_equilibrium(Node *node, const Structure *structure);
+void node_compute_equilibrium(Node *node);
 
 // Perform the BGK collision step.
-void node_collide(Node *node, const Structure *structure, float omega);
+void node_collide(Node *node, float omega);
 
 // Compute the scalar product of two 2D vectors.
 float vector_dot_product(const float a[D2Q9_DIM], const float b[D2Q9_DIM]);
